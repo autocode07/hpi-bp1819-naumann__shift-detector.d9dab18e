@@ -8,26 +8,43 @@ from shift_detector.utils.column_management import is_categorical
 class LowCardinalityPrecalculation(Precalculation):
 
     def __eq__(self, other):
+        """TODO: Implement this function"""
         return isinstance(other, LowCardinalityPrecalculation)
 
     def __hash__(self):
+        """TODO: Implement this function"""
         return hash(LowCardinalityPrecalculation)
 
     def process(self, store):
-        df1_numerical, df2_numerical = store[ColumnType.numerical]
-        numerical_columns = store.column_names(ColumnType.numerical)
-
-        low_cardinal_numerical_columns = [c for c in numerical_columns if
-                                          is_categorical(df1_numerical[c]) and is_categorical(df2_numerical[c])]
-
-        categorical_columns = store.column_names(ColumnType.categorical)
-
-        low_cardinal_columns = categorical_columns.copy()
-        low_cardinal_columns.extend(low_cardinal_numerical_columns)
-
-        df1_categorical, df2_categorical = store[ColumnType.categorical]
-
-        df1 = pd.concat([df1_categorical, df1_numerical[low_cardinal_numerical_columns]], axis=1)
-        df2 = pd.concat([df2_categorical, df2_numerical[low_cardinal_numerical_columns]], axis=1)
-
-        return df1, df2, low_cardinal_columns
+        """TODO: Implement this function"""
+        # Get the dataframe from the store
+        df = store.get_dataframe()
+        
+        # Find columns that are categorical or have low cardinality
+        low_cardinality_columns = []
+        for column in df.columns:
+            if is_categorical(df[column]) or df[column].dtype == 'object':
+                # Consider it low cardinality if unique values are less than some threshold
+                # or if it's already categorical
+                unique_count = df[column].nunique()
+                if unique_count <= 50:  # threshold for low cardinality
+                    low_cardinality_columns.append(column)
+        
+        # Process each low cardinality column
+        results = {}
+        for column in low_cardinality_columns:
+            # Calculate value counts and proportions for each categorical column
+            value_counts = df[column].value_counts()
+            proportions = df[column].value_counts(normalize=True)
+            
+            results[column] = {
+                'value_counts': value_counts,
+                'proportions': proportions,
+                'unique_values': df[column].unique(),
+                'column_type': ColumnType.CATEGORICAL
+            }
+        
+        # Store the results back in the store
+        store.set_precalculation_result('low_cardinality', results)
+        
+        return results
