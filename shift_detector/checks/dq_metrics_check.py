@@ -114,20 +114,6 @@ class DQMetricsCheck(Check):
         shifted_columns = set()
         explanation = defaultdict(list)
 
-        for comparison, comparison_name in [(numerical_comparison, 'numerical_comparison'), (categorical_comparison,
-                                                                                             'categorical_comparison')]:
-            for column_name, metrics in sorted(comparison.items()):
-                examined_columns.add(column_name)
-
-                for metric_name in metrics:
-                    val1, val2, diff = self.relative_metric_difference(column_name, metric_name,
-                                                                       comparison=comparison_name)
-                    if abs(diff) > self.metrics_thresholds_percentage[metric_name]:
-                        shifted_columns.add(column_name)
-
-                        explanation[column_name].append(
-                            ReportRow(metric_name, val1, val2, self.metrics_thresholds_percentage[metric_name], diff))
-
         return DQMetricsReport(examined_columns, shifted_columns, explanation={'numerical_categorical': explanation},
                                figures=[DQMetricsReport.numerical_plot(df1, df2)])
 
