@@ -6,7 +6,7 @@ from shift_detector.precalculations.text_metadata import TextMetadata
 from shift_detector.utils.column_management import ColumnType
 
 
-class DQMetricsPrecalculation(Precalculation):
+class DQMetricsPrecalculation():
 
     def __init__(self, text_metadata=False):
         self.text_metadata = text_metadata
