@@ -216,24 +216,6 @@ class DQMetricsReport(Report):
         return metrics_difference_string
 
     @staticmethod
-    def numerical_plot(df1, df2):
-        def custom_plot():
-            num_figures = len(list(df1.columns))
-            num_cols = 5
-            f = plt.figure(figsize=(20, 6 * (num_figures/num_cols)))
-
-            for num, column in enumerate(sorted(list(df1.columns))):
-                a, b = df1[column].dropna(), df2[column].dropna()
-                ax = f.add_subplot(num_figures/num_cols + 1, num_cols, num + 1)
-
-                ax.boxplot([a, b], labels=[LEGEND_1, LEGEND_2])
-                ax.set_title(diagram_title(column))
-
-            plt.show()
-
-        return custom_plot
-
-    @staticmethod
     def attribute_val_plot(plot_infos):
         def custom_plot():
             num_figures = len(list(plot_infos))
